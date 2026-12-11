@@ -536,4 +536,3 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 // START-OF-DECK
 
 
-#thankyou_slide(followup: ("Presentation","Contact Details"))[https://example.com]
