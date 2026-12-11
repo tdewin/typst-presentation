@@ -1,0 +1,91 @@
+// Requires template.typst to be prefixed
+
+#title_slide(
+  title: "Typst Presentation Skill",
+  subtitle: "Automated Slide Generation Using Predefined Templates",
+  author: "Typst Specialist",
+)
+
+#agenda_slide(
+  topics: (
+    "Architecture: Header Injection & Build Pipeline",
+    "Design Tokens: Predefined Colors, Fonts & Sizes",
+    "Slide Masters: Reusable Layout Functions",
+    "Content Generation: Zero-Import Pure Typst",
+    "Workflow: From Prompt to Compiled Deck",
+  )
+)[]
+
+#main_slide(
+  title: "1. Header Injection Architecture",
+  subtitle: "Separating styling from slide content",
+)[
+  The build system automatically prefixes a predefined header file before compilation.
+  #list()[
+    No `#import` statements or external packages required
+  ][
+    Template definitions remain decoupled from presentation content
+  ][
+    Consistent branding and layout rules enforced globally
+  ]
+]
+
+#main_slide(
+  title: "2. Predefined Design Tokens",
+  subtitle: "Strict adherence to system variables",
+)[
+  All visual styling reuses existing constants or relative multiples (e.g. `1.2 * TEXT_SZ`):
+  #list()[
+    *Colors:* `FG_COLOR`, `BG_COLOR`, and `HIGHLIGHT_COLOR`
+  ][
+    *Fonts:* `MAIN_FONT`, `DISPLAY_FONT`, and `CODE_FONT`
+  ][
+    *Sizes:* `TEXT_SZ` (16pt) and `INSET_SZ` (30pt)
+  ]
+]
+
+#main_slide(
+  title: "3. Reusable Slide Masters",
+  subtitle: "Structured functions for every slide role",
+)[
+  Presentations are assembled by calling predefined slide master functions:
+  #list()[
+    `#title_slide` and `#thankyou_slide` frame the deck boundaries
+  ][
+    `#agenda_slide` and `#divider_slide` organize presentation flow
+  ][
+    `#main_slide` and `#base_slide` render core body content
+  ]
+]
+
+#main_slide(
+  title: "4. Pure Typst Content Generation",
+  subtitle: "Clean, focused markup inside slide bodies",
+)[
+  Content blocks focus strictly on structured elements without redefining templates:
+  ```typst
+  #main_slide(title: "Example", subtitle: "Clean Syntax")[
+    #list()[ Point A ][ Point B ]
+  ]
+  ```
+]
+
+#main_slide(
+  title: "5. End-to-End Build Workflow",
+  subtitle: "Fast, deterministic presentation output",
+)[
+  #list()[
+    *Step 1:* Prompt defines topic, structure, and slide count
+  ][
+    *Step 2:* Skill emits pure Typst code using predefined masters
+  ][
+    *Step 3:* Build pipeline prepends the header and compiles directly
+  ]
+]
+
+#thankyou_slide(
+  followup: (
+    "Prefix template.typst to compile",
+    "Customize content using main_slide",
+  )
+)[]
