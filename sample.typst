@@ -1,0 +1,34 @@
+
+// Requires template.typst to be prefixed
+
+#title_slide(title: "My Presentation",subtitle: "Cool",author:"Geek",confidential: "Confidential")
+
+#agenda_slide(topics:("Discuss: Typst is the best","Success stories: Predefined agenda points for Today"))[]
+
+#divider_slide(title: "Subdivision",subtitle: "Cause you need subtitles")[]
+
+#main_slide(title: "Test",subtitle: "Yes",confidential: "Confidential")[
+ Why Typst rules
+
+  ```bash
+ #Some comment
+ if then else for
+ printf
+ ./kubectl -o yaml get pods -o json="{}"
+ echo "hello world"
+ ```
+
+ or inline `test`
+]
+
+#main_slide(title: "Test",subtitle: "Yes")[
+   #list()[
+   test
+ ][
+   test 2
+ ][
+   test 3
+ ]
+]
+
+#thankyou_slide(followup: ("Presentation","Contact Details"))[https://example.com]
