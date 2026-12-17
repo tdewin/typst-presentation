@@ -8,14 +8,14 @@
 #let FG_COLOR = rgb("#eeeeee")
 #let BG_COLOR = rgb("#333333")
 #let BG_CODE_COLOR = rgb("#000000aa")
-#let HIGHLIGHT_COLOR = rgb("#ee0000")
+#let HIGHLIGHT_COLOR = rgb("#ee4400")
 
 #let TEXT_SZ = 16pt
 #let INSET_SZ = 30pt
 
 #let LOGO_SVG = ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 36" width="100" height="36">
-  <rect x="2" y="2" width="96" height="32" rx="16" ry="16" fill="#ee0000aa" stroke="#ee0000" stroke-width="3"/>
+  <rect x="2" y="2" width="96" height="32" rx="16" ry="16" fill="#ee4400aa" stroke="#ee0000" stroke-width="3"/>
   <text x="50" y="24" font-family="sans-serif" font-weight="bold" font-size="16" fill="#ffffff" text-anchor="middle">COMPANY</text>
 </svg>
 ```.text
@@ -313,6 +313,20 @@
   width: auto,
   it
 )
+
+//EXPLAIN: Makes every table Pop by default with a colored header and alternating rows. Remove strokes so no 90s look
+#set table(
+  stroke: none,
+  inset: (x: 12pt, y: 9pt),
+  fill: (_, y) => if y == 0 {
+    HIGHLIGHT_COLOR
+  } else if calc.odd(y) {
+    BG_COLOR.lighten(8%)
+  } else {
+    BG_COLOR.darken(15%)
+  },
+)
+#show table.cell.where(y: 0): set text(fill: FG_COLOR, weight: "bold")
 
 
 // END-OF-VARIABLES
