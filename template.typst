@@ -361,13 +361,20 @@
   )
 }
   
-
-//EXPLAIN: Basic slide setup, should not be used directly unless you want a blank slide with just the page number and confidential status
-#let base_slide(body, blank:false, confidential: "") = { 
+//EXPLAIN: Basic slide setup, should not be used directly unless you want a blank slide with just the page number and confidential status. Title and Anchor Level are passed to make a pdf anchor. It is a hidden title at the top so the PDF skips to the top of the slide and not to the visible title in the middle
+#let base_slide(body, blank:false, confidential: "",title: "",anchor_level:2) = { 
 set page(
   paper: "presentation-16-9",
   margin: 0cm,
 )
+
+if title != "" {
+  place(top + left)[
+    #show heading: none
+    #heading(level: anchor_level, outlined: true)[#title]
+  ]
+}
+
 body
 
 if not blank {
@@ -383,7 +390,7 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 // EXPLAIN: The main slide template you should use if you are not using a specific slide such as title_slide
 #let main_slide(body, title: "",subtitle:"",inset:INSET_SZ, confidential: "") = {
-  base_slide(confidential: confidential)[
+  base_slide(confidential: confidential, title: title, anchor_level: 2)[
   #block(
     width: 100%,
     height: 100%,
@@ -401,7 +408,7 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 // EXPLAIN: The title slide, which is the first slide of your presentation. Occurs only once
 #let title_slide(title: "",subtitle:"",author:"",date: datetime.today().display("[year] -[month]"), confidential: "") = {
-  base_slide(blank: true,confidential: confidential)[
+  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -422,7 +429,7 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 // EXPLAIN: This is a divider for topics slide
 #let divider_slide(body, title: "",subtitle:"", confidential: "") = {
-  base_slide(blank: true,confidential: confidential)[
+  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -444,7 +451,7 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 // EXPLAIN: This is the agenda slide
 #let agenda_slide(body,title: "Agenda",agendatitle:"",topics: (), confidential: "") = {
-  base_slide(blank: true,confidential: confidential)[
+  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -488,9 +495,12 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
   ]
 }
 
+
+
+
 // EXPLAIN: Thank you slide, end of presentation slide
 #let thankyou_slide(body,title: "Thank you",actiontitle:"Follow up Actions",followup:(), confidential: "") = {
-  base_slide(blank: true,confidential: confidential)[
+  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -531,6 +541,30 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 }
 
+// Deeper setups for even more Agentic flow in template
+
+// EXPLAIN: Multi-column slide template where each column is wrapped in a styled block 
+#let columns_slide(..cols, title: "", subtitle: "", confidential: "", gutter: INSET_SZ, inset: INSET_SZ) = {
+  let num_cols = cols.pos().len()
+  let wrapped_cols = cols.pos().map(c => block(
+    width: 100%,
+    height: 100%, 
+    inset: TEXT_SZ * 0.6,
+    stroke: (top: 2pt + HIGHLIGHT_COLOR),
+    c
+  ))
+
+  main_slide(title: title, subtitle: subtitle, inset: inset, confidential: confidential)[
+    #block(height: 1fr)[
+      #grid(
+        columns: (1fr,) * num_cols,
+        rows: (1fr,0.1fr),
+        column-gutter: gutter,
+        ..wrapped_cols
+      )
+    ]
+  ]
+}
 
 
 // START-OF-DECK
