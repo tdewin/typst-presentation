@@ -570,15 +570,8 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 //Utilities that can be used for charting
 
-// EXPLAIN: Pure native Typst pie/donut chart utility (zero SVG, zero external imports)
-// Rotates HIGHLIGHT_COLOR around the 360° hue wheel based on the number of items
-#let chart_pie_util(
-  data,
-  size: 160pt,
-  inner_radius: 0.45,
-  show_legend: true,
-  segments_per_circle: 120,
-) = {
+// EXPLAIN: Pure native Typst pie/donut chart utility (zero SVG, zero external imports). Rotates HIGHLIGHT_COLOR around the 360° hue wheel based on the number of items
+#let chart_pie_util(data,size: 160pt,inner_radius: 0.45,show_legend: true,segments_per_circle: 120) = {
   let count = data.len()
   let total = data.map(item => item.at(1)).sum(default: 0)
   if count == 0 or total == 0 { return [] }
@@ -673,17 +666,8 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 }
 
 
-// EXPLAIN: Pure native Typst vertical bar chart utility (zero SVG, zero external imports)
-// Rotates HIGHLIGHT_COLOR around the 360° hue wheel based on the number of items
-#let chart_bar_util(
-  data,
-  height: 150pt,
-  bar_width: 36pt,
-  gap: 16pt,
-  show_values: true,
-  show_labels: true,
-  show_axis: true,
-) = {
+// EXPLAIN: Pure native Typst vertical bar chart utility (zero SVG, zero external imports). Rotates HIGHLIGHT_COLOR around the 360° hue wheel based on the number of items
+#let chart_bar_util(data,height: 150pt,bar_width: 36pt,gap: 16pt,show_values: true,show_labels: true,show_axis: true) = {
   let count = data.len()
   let max_val = calc.max(..data.map(item => item.at(1)), 0)
   if count == 0 or max_val == 0 { return [] }
