@@ -567,6 +567,192 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 }
 
 
+
+//Utilities that can be used for charting
+
+// EXPLAIN: Pure native Typst pie/donut chart utility (zero SVG, zero external imports)
+// Rotates HIGHLIGHT_COLOR around the 360° hue wheel based on the number of items
+#let chart_pie_util(
+  data,
+  size: 160pt,
+  inner_radius: 0.45,
+  show_legend: true,
+  segments_per_circle: 120,
+) = {
+  let count = data.len()
+  let total = data.map(item => item.at(1)).sum(default: 0)
+  if count == 0 or total == 0 { return [] }
+
+  // Build evenly spaced HSL palette starting at HIGHLIGHT_COLOR
+  let colors = range(count).map(i => HIGHLIGHT_COLOR.rotate((360deg / count) * i))
+
+  let r = size / 2
+  let ir = r * inner_radius
+  let start_angle = -calc.pi / 2 // Start at 12 o'clock
+
+  // Draw slices inside a fixed-size box using native Typst vector shapes
+  let pie_widget = box(width: size, height: size)[
+    #{
+      for (i, item) in data.enumerate() {
+        let val = item.at(1)
+        let frac = val / total
+        let sweep = frac * 2 * calc.pi
+        let end_angle = start_angle + sweep
+        let fill_color = colors.at(i)
+
+        if frac >= 0.9999 {
+          place(
+            top + left,
+            circle(radius: r, fill: fill_color),
+          )
+        } else {
+          // Sample enough arc points to keep curves smooth
+          let steps = calc.max(2, calc.ceil(frac * segments_per_circle))
+          let pts = ((r, r),) // Start at center
+          for s in range(steps + 1) {
+            let a = start_angle + sweep * (s / steps)
+            pts.push((
+              r + calc.cos(a) * r,
+              r + calc.sin(a) * r,
+            ))
+          }
+
+          place(
+            top + left,
+            polygon(
+              fill: fill_color,
+              stroke: 1.5pt + BG_COLOR,
+              ..pts,
+            ),
+          )
+        }
+
+        start_angle = end_angle
+      }
+
+      // Donut hole cutout using a native circle filled with BG_COLOR
+      if ir > 0pt {
+        place(
+          top + left,
+          dx: r - ir,
+          dy: r - ir,
+          circle(radius: ir, fill: BG_COLOR),
+        )
+      }
+    }
+  ]
+
+  if not show_legend {
+    return pie_widget
+  }
+
+  // Side-by-side layout: Chart + Legend
+  grid(
+    columns: (auto, auto),
+    column-gutter: INSET_SZ,
+    align: (center + horizon, left + horizon),
+    pie_widget,
+    stack(
+      dir: ttb,
+      spacing: TEXT_SZ * 0.6,
+      ..data.enumerate().map(((i, item)) => {
+        let label = item.at(0)
+        let val = item.at(1)
+        let pct = calc.round(val / total * 100, digits: 1)
+        let swatch = colors.at(i)
+        grid(
+          columns: (auto, auto),
+          column-gutter: TEXT_SZ * 0.5,
+          align: (center + horizon, left + horizon),
+          rect(width: TEXT_SZ * 0.8, height: TEXT_SZ * 0.8, fill: swatch, radius: 2pt),
+          text(font: MAIN_FONT, size: TEXT_SZ, fill: FG_COLOR)[#label (#val — #pct%)],
+        )
+      })
+    )
+  )
+}
+
+
+// EXPLAIN: Pure native Typst vertical bar chart utility (zero SVG, zero external imports)
+// Rotates HIGHLIGHT_COLOR around the 360° hue wheel based on the number of items
+#let chart_bar_util(
+  data,
+  height: 150pt,
+  bar_width: 36pt,
+  gap: 16pt,
+  show_values: true,
+  show_labels: true,
+  show_axis: true,
+) = {
+  let count = data.len()
+  let max_val = calc.max(..data.map(item => item.at(1)), 0)
+  if count == 0 or max_val == 0 { return [] }
+
+  // Build evenly spaced HSL palette starting at HIGHLIGHT_COLOR
+  let colors = range(count).map(i => HIGHLIGHT_COLOR.rotate((360deg / count) * i))
+
+  // Build bar columns
+  let bar_cells = data.enumerate().map(((i, item)) => {
+    let label = item.at(0)
+    let val = item.at(1)
+    let bar_h = (val / max_val) * height
+    let fill_color = colors.at(i)
+
+    stack(
+      dir: btt,
+      spacing: 0pt,
+      // Baseline-aligned bar
+      rect(
+        width: bar_width,
+        height: bar_h,
+        fill: fill_color,
+        radius: (top: 2pt),
+      ),
+      if show_values {
+        v(TEXT_SZ * 0.35)
+        align(center, text(font: MAIN_FONT, size: TEXT_SZ * 0.85, fill: FG_COLOR, weight: "bold")[#val])
+      },
+    )
+  })
+
+  // Optional bottom axis + labels
+  let label_cells = data.map(item => {
+    let label = item.at(0)
+    align(center, box(width: bar_width + gap * 0.6)[
+      #text(font: MAIN_FONT, size: TEXT_SZ * 0.8, fill: FG_COLOR)[#label]
+    ])
+  })
+
+  stack(
+    dir: ttb,
+    spacing: 0pt,
+    // Bars aligned to the bottom baseline
+    grid(
+      columns: (auto,) * count,
+      column-gutter: gap,
+      align: bottom + center,
+      ..bar_cells,
+    ),
+    if show_axis {
+      line(
+        length: count * bar_width + (count - 1) * gap,
+        stroke: 1.5pt + FG_COLOR.darken(30%),
+      )
+    },
+    if show_labels {
+      v(TEXT_SZ * 0.45)
+      grid(
+        columns: (auto,) * count,
+        column-gutter: gap,
+        align: top + center,
+        ..label_cells,
+      )
+    },
+  )
+}
+
+
+
 // START-OF-DECK
 
 
