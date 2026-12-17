@@ -314,23 +314,7 @@
   it
 )
 
-//EXPLAIN: Makes tables Pop by default with a colored header and alternating rows. Remove strokes so no 90s look
-#let styled_table_util(body) = {
-  set table(
-    stroke: none,
-    inset: (x: 12pt, y: 9pt),
-    fill: (_, y) => if y == 0 {
-      HIGHLIGHT_COLOR
-    } else if calc.odd(y) {
-      BG_COLOR.lighten(8%)
-    } else {
-      BG_COLOR.darken(15%)
-    },
-  )
-  set table.hline(stroke: none)
-  show table.cell.where(y: 0): set text(fill: FG_COLOR, weight: "bold")
-  body
-}
+
 
 // END-OF-VARIABLES
 
@@ -752,6 +736,24 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
   )
 }
 
+
+//EXPLAIN: Makes tables Pop by default with a colored header and alternating rows. Remove strokes so no 90s look. The body should be just a table.
+#let table_pop_alternating_util(body) = {
+  set table(
+    stroke: none,
+    inset: (x: 12pt, y: 9pt),
+    fill: (_, y) => if y == 0 {
+      HIGHLIGHT_COLOR
+    } else if calc.odd(y) {
+      BG_COLOR.lighten(8%)
+    } else {
+      BG_COLOR.darken(15%)
+    },
+  )
+  set table.hline(stroke: none)
+  show table.cell.where(y: 0): set text(fill: FG_COLOR, weight: "bold")
+  body
+}
 
 
 // START-OF-DECK
