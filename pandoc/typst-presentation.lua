@@ -25,7 +25,7 @@ local function base64_encode(data)
   end) .. ({ "", "==", "=" })[#data % 3 + 1])
 end
 
--- Pure-Typst Base64 decoder (emitted only when at least one image is embedded)
+-- Pure-Typst Base64 decoder (emitted only when at least one PNG is embedded)
 local TYPST_B64_HELPER = [[
 #let _b64_decode(s) = {
   let alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -46,12 +46,18 @@ local TYPST_B64_HELPER = [[
   }
   bytes(out)
 }
-#let embedded_png(b64, width: auto, height: auto) = image(_b64_decode(b64), format: "png", width: width, height: height)
+#let embedded_png(b64, width: auto, height: auto, fit: "contain") = image(
+  _b64_decode(b64),
+  format: "png",
+  width: width,
+  height: height,
+  fit: fit,
+)
 ]]
 
 local has_embedded_image = false
 
--- Check if a Div/block has a specific CSS/Pandoc class
+-- Check if a Div/block/header has a specific CSS/Pandoc class
 local function has_class(el, target)
   if not el.classes then return false end
   for _, c in ipairs(el.classes) do
@@ -60,8 +66,73 @@ local function has_class(el, target)
   return false
 end
 
+-- Find a class matching chart_<x>_util on a Div
+local function find_chart_class(el)
+  if not el.classes then return nil end
+  for _, c in ipairs(el.classes) do
+    if c:match("^chart_[%w_]+_util$") then
+      return c
+    end
+  end
+  return nil
+end
+
+-- Find a class matching table_<x>_util on a Div
+local function find_table_class(el)
+  if not el.classes then return nil end
+  for _, c in ipairs(el.classes) do
+    if c:match("^table_[%w_]+_util$") then
+      return c
+    end
+  end
+  return nil
+end
+
+-- Extract (label, numeric_value) pairs from a Pandoc Table's body rows
+local function table_to_chart_call(tbl, util_name, attrs)
+  local items = {}
+
+  for _, body in ipairs(tbl.bodies or {}) do
+    for _, row in ipairs(body.body or {}) do
+      if #row.cells >= 2 then
+        local label = esc(stringify(row.cells[1].contents))
+        local raw_val = stringify(row.cells[2].contents):gsub("[^%d%.%-]", "")
+        local val = tonumber(raw_val)
+        if val ~= nil then
+          table.insert(items, '("' .. label .. '", ' .. tostring(val) .. ')')
+        end
+      end
+    end
+  end
+
+  if #items == 0 then
+    return nil
+  end
+
+  local data_str = "(" .. table.concat(items, ", ")
+  if #items == 1 then
+    data_str = data_str .. "," -- Typst requires trailing comma for 1-element tuples
+  end
+  data_str = data_str .. ")"
+
+  -- Forward optional key=value attributes from the div (e.g. size=140pt inner_radius=0)
+  local extra_args = {}
+  if attrs then
+    for k, v in pairs(attrs) do
+      table.insert(extra_args, k .. ": " .. v)
+    end
+  end
+
+  local call = "#" .. util_name .. "(" .. data_str
+  if #extra_args > 0 then
+    call = call .. ", " .. table.concat(extra_args, ", ")
+  end
+  call = call .. ")"
+  return call
+end
+
 -- Convert a PNG image path to an embedded #embedded_png(...) call
-local function render_image(img)
+local function render_image(img, fullscreen)
   local src = img.src or ""
   local is_png = src:lower():match("%.png$") ~= nil
   if is_png then
@@ -72,30 +143,63 @@ local function render_image(img)
       has_embedded_image = true
       local b64 = base64_encode(raw)
       local args = { '"' .. b64 .. '"' }
-      if img.attributes and img.attributes.width then
-        table.insert(args, "width: " .. img.attributes.width)
-      end
-      if img.attributes and img.attributes.height then
-        table.insert(args, "height: " .. img.attributes.height)
+      if fullscreen then
+        table.insert(args, "width: 100%")
+        table.insert(args, "height: 100%")
+        table.insert(args, 'fit: "contain"')
+      else
+        if img.attributes and img.attributes.width then
+          table.insert(args, "width: " .. img.attributes.width)
+        end
+        if img.attributes and img.attributes.height then
+          table.insert(args, "height: " .. img.attributes.height)
+        end
       end
       return "#embedded_png(" .. table.concat(args, ", ") .. ")"
     end
   end
   -- Fallback to Pandoc's default Typst image output if file isn't a local PNG
+  if fullscreen then
+    return '#image("' .. esc(src) .. '", width: 100%, height: 100%, fit: "contain")'
+  end
   local doc = pandoc.Pandoc({ pandoc.Para({ img }) })
   return (pandoc.write(doc, "typst"):gsub("%s+$", ""))
 end
 
 -- Convert a list of Pandoc blocks into clean Typst code
-local function to_typst(blocks)
+local function to_typst(blocks, fullscreen)
   if not blocks or #blocks == 0 then return "" end
   local parts = {}
   for _, b in ipairs(blocks) do
-    if b.t == "CodeBlock" then
+    if b.t == "Div" then
+      local chart_fn = find_chart_class(b)
+      local table_fn = find_table_class(b)
+      if chart_fn then
+        local chart_rendered = nil
+        for _, child in ipairs(b.content) do
+          if child.t == "Table" then
+            chart_rendered = table_to_chart_call(child, chart_fn, b.attributes)
+            break
+          end
+        end
+        if chart_rendered then
+          table.insert(parts, chart_rendered)
+        else
+          table.insert(parts, to_typst(b.content, fullscreen))
+        end
+      elseif table_fn then
+        table.insert(parts, "#" .. table_fn .. "[\n" .. to_typst(b.content, fullscreen) .. "\n]")
+      else
+        table.insert(parts, to_typst(b.content, fullscreen))
+      end
+    elseif b.t == "RawBlock" and b.format == "typst" then
+      -- Pass raw Typst code through verbatim
+      table.insert(parts, b.text)
+    elseif b.t == "CodeBlock" then
       local lang = (b.classes and b.classes[1]) or ""
       table.insert(parts, "```" .. lang .. "\n" .. b.text .. "\n```")
     elseif b.t == "Para" and #b.content == 1 and b.content[1].t == "Image" then
-      table.insert(parts, render_image(b.content[1]))
+      table.insert(parts, render_image(b.content[1], fullscreen))
     elseif b.t == "Figure" then
       -- Unwrap figure images so PNGs are still embedded
       local inner = {}
@@ -103,7 +207,7 @@ local function to_typst(blocks)
         if fb.t == "Plain" or fb.t == "Para" then
           for _, inl in ipairs(fb.content) do
             if inl.t == "Image" then
-              table.insert(inner, render_image(inl))
+              table.insert(inner, render_image(inl, fullscreen))
             else
               local doc = pandoc.Pandoc({ fb })
               table.insert(inner, (pandoc.write(doc, "typst"):gsub("%s+$", "")))
@@ -198,8 +302,10 @@ function Writer(doc, opts)
     elseif block.t == "Header" and block.level == 2 then
       flush_slide()
       local h_text = stringify(block.content)
+      local is_fullscreen = has_class(block, "fullscreen")
+        or block.attributes["fullscreen"] == "true"
       current_slide = {
-        kind = "main",
+        kind = is_fullscreen and "fullscreen" or "main",
         title = h_text,
         subtitle = block.attributes["subtitle"] or "",
         confidential = block.attributes["confidential"] or confidential,
@@ -234,18 +340,24 @@ function Writer(doc, opts)
     table.insert(body_out, "")
   end
 
-  -- 4. Emit divider_slide (#), columns_slide (## with ::: columns), or main_slide (##)
+  -- 4. Emit divider_slide (#), fullscreen base_slide, columns_slide, or main_slide (##)
   for _, s in ipairs(slides) do
     if s.kind == "divider" then
       local body = to_typst(s.blocks)
       table.insert(body_out, '#divider_slide(title: "' .. esc(s.title) .. '", subtitle: "' .. esc(s.subtitle) .. '", confidential: "' .. esc(s.confidential) .. '")[')
       if body ~= "" then table.insert(body_out, body) end
       table.insert(body_out, "]")
+    elseif s.kind == "fullscreen" then
+      local body = to_typst(s.blocks, true)
+      table.insert(body_out, '#base_slide(blank: false, confidential: "' .. esc(s.confidential) .. '", title: "' .. esc(s.title) .. '", anchor_level: 2)[')
+      table.insert(body_out, "  #align(center + horizon)[")
+      if body ~= "" then table.insert(body_out, "    " .. body) end
+      table.insert(body_out, "  ]")
+      table.insert(body_out, "]")
     else
       local cols = extract_columns(s.blocks)
       if cols then
         table.insert(body_out, '#columns_slide(title: "' .. esc(s.title) .. '", subtitle: "' .. esc(s.subtitle) .. '", confidential: "' .. esc(s.confidential) .. '")')
-        -- Attach each column as a positional content block: [col1][col2][col3]...
         local col_blocks = {}
         for _, c in ipairs(cols) do
           table.insert(col_blocks, "[\n" .. c .. "\n]")
