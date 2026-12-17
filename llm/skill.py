@@ -86,6 +86,24 @@ for match in slide_pattern.finditer(content):
 
 
 
+### here are some utitilities
+
+print("# Here is a list of utilities (_util) you can use. they allow you to standardize content in a slide")
+# Matches optional "// EXPLAIN: <text>" line followed immediately by "#let <name>_slide..."
+util_pattern = re.compile(
+    r"^(?:[ \t]*//[ \t]*EXPLAIN:[ \t]*(?P<explain>.*)\n)?(?P<code>[ \t]*#let[ \t]+\w+_util\b.*)",
+    re.MULTILINE,
+)
+
+for match in util_pattern.finditer(content):
+  explain = match.group("explain")
+  code = match.group("code").strip()
+
+  if explain:
+    print(explain.strip())
+  print(f"```typst\n{code}\n```\n")
+
+
 ### sample
 
 print("This is a sample presentantion that you should generate. Notice that it does not repeat any of the above code, it focuses on reusing slides")
