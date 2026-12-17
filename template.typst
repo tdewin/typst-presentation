@@ -676,36 +676,40 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
   // Build evenly spaced HSL palette starting at HIGHLIGHT_COLOR
   let colors = range(count).map(i => HIGHLIGHT_COLOR.rotate((360deg / count) * i))
 
-  // Build bar columns
+  // Use a single shared column width so bars, axis, and labels stay perfectly aligned
+  let col_width = bar_width + gap
+
   let bar_cells = data.enumerate().map(((i, item)) => {
-    let label = item.at(0)
     let val = item.at(1)
     let bar_h = (val / max_val) * height
     let fill_color = colors.at(i)
 
-    stack(
-      dir: btt,
-      spacing: 0pt,
-      // Baseline-aligned bar
-      rect(
-        width: bar_width,
-        height: bar_h,
-        fill: fill_color,
-        radius: (top: 2pt),
-      ),
-      if show_values {
-        v(TEXT_SZ * 0.35)
-        align(center, text(font: MAIN_FONT, size: TEXT_SZ * 0.85, fill: FG_COLOR, weight: "bold")[#val])
-      },
-    )
+    box(width: col_width)[
+      #align(center + bottom)[
+        #stack(
+          dir: btt,
+          spacing: TEXT_SZ * 0.35,
+          rect(
+            width: bar_width,
+            height: bar_h,
+            fill: fill_color,
+            radius: (top: 2pt),
+          ),
+          if show_values {
+            text(font: MAIN_FONT, size: TEXT_SZ * 0.85, fill: FG_COLOR, weight: "bold")[#val]
+          },
+        )
+      ]
+    ]
   })
 
-  // Optional bottom axis + labels
   let label_cells = data.map(item => {
     let label = item.at(0)
-    align(center, box(width: bar_width + gap * 0.6)[
-      #text(font: MAIN_FONT, size: TEXT_SZ * 0.8, fill: FG_COLOR)[#label]
-    ])
+    box(width: col_width)[
+      #align(center + top)[
+        #text(font: MAIN_FONT, size: TEXT_SZ * 0.8, fill: FG_COLOR)[#label]
+      ]
+    ]
   })
 
   stack(
@@ -713,22 +717,22 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
     spacing: 0pt,
     // Bars aligned to the bottom baseline
     grid(
-      columns: (auto,) * count,
-      column-gutter: gap,
+      columns: (col_width,) * count,
+      column-gutter: 0pt,
       align: bottom + center,
       ..bar_cells,
     ),
     if show_axis {
       line(
-        length: count * bar_width + (count - 1) * gap,
+        length: count * col_width,
         stroke: 1.5pt + FG_COLOR.darken(30%),
       )
     },
     if show_labels {
       v(TEXT_SZ * 0.45)
       grid(
-        columns: (auto,) * count,
-        column-gutter: gap,
+        columns: (col_width,) * count,
+        column-gutter: 0pt,
         align: top + center,
         ..label_cells,
       )
