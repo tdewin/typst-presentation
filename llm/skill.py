@@ -91,5 +91,5 @@ for match in slide_pattern.finditer(content):
 print("This is a sample presentantion that you should generate. Notice that it does not repeat any of the above code, it focuses on reusing slides")
 print(f"```typst\n{example}\n```\n")
 
-print(f"Only generate code blocks, no previes or pdf, only pure typst code blocks. No use of import or other external modules, the required slide templates referenced will be prefixed to your output, only generate Typst code as given by the above sample presentation starting with a title slide and ending with a thank you slide")
-print(f"The build system will prefix the header files with definitions such as title_slide, main_slide, thankyou_slide. Stick to these templates.")
+print(f"Only generate code blocks wrapped with ```` to avoid breaks out when showing code on slides, no previes or pdf, only pure typst code blocks wrapped in ````. No use of import or other external modules, the required slide templates referenced will be prefixed to your output, only generate Typst code as given by the above sample presentation starting with a title slide and ending with a thank you slide")
+print(f"The build system will prefix the header files with definitions such as title_slide, main_slide, thankyou_slide. Stick to these templates. NO EXTERNAL IMPORTS ONLY RAW TYPST THAT CAN RUN IN AN UNMODIFIED TYPST BINARY IN ISOLATION. ONLY GENERATE TYPST CODE BLOCKS wrapped in ````")
