@@ -321,13 +321,17 @@
 #set text(font: MAIN_FONT,size: TEXT_SZ)
 
 
-#let flow_block(body,sz:1,filltext: FG_COLOR,alignment:left) = {
-  if not body.text == "" {
-   set text(fill: filltext)
-   block(width: 100%,height: auto, below: TEXT_SZ*sz/2)[
-         #align(alignment)[#text(font: DISPLAY_FONT,size: sz*TEXT_SZ)[#body]]
-   ]    
-  } 
+#let flow_block(body, sz: 1, filltext: FG_COLOR, alignment: left) = {
+  if body != [] and body != "" and body != none {
+    block(
+      width: 100%,
+      height: auto,
+      inset: (bottom: TEXT_SZ * sz / 2), // Works inside #grid
+    )[
+      #set text(fill: filltext)
+      #align(alignment)[#text(font: DISPLAY_FONT, size: sz * TEXT_SZ)[#body]]
+    ]
+  }
 }
 
 #let page_counter(dx:0pt,dy:0pt) = {
@@ -390,20 +394,28 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 }
 
 // EXPLAIN: The main slide template you should use if you are not using a specific slide such as title_slide
-#let main_slide(body, title: "",subtitle:"",inset:INSET_SZ, confidential: "") = {
+#let main_slide(body, title: "", subtitle: "", inset: INSET_SZ, confidential: "") = {
   base_slide(confidential: confidential, title: title, anchor_level: 2)[
-  #block(
-    width: 100%,
-    height: 100%,
-    inset: inset,
-    fill: BG_COLOR,
-  )[
+    #block(
+      width: 100%,
+      height: 100%,
+      inset: inset,
+      fill: BG_COLOR,
+      clip: true, // Optional: prevents content from visually spilling out
+    )[
       #set text(fill: FG_COLOR)
-      #flow_block(sz: 2,filltext: HIGHLIGHT_COLOR,alignment: left)[#title]
-      #flow_block(sz: 1.5,filltext: HIGHLIGHT_COLOR,alignment: left)[#subtitle]
-      #v(TEXT_SZ)
-      #body
-  ] 
+      #grid(
+        rows: (auto, auto, TEXT_SZ, 1fr),
+        // Row 1: Title
+        flow_block(sz: 2, filltext: HIGHLIGHT_COLOR, alignment: left)[#title],
+        // Row 2: Subtitle
+        flow_block(sz: 1.5, filltext: HIGHLIGHT_COLOR, alignment: left)[#subtitle],
+        // Row 3: Spacer
+        [],
+        // Row 4: Body (strictly gets the remaining 1fr height)
+        body,
+      )
+    ]
   ]
 }
 
