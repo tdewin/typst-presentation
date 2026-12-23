@@ -103,7 +103,23 @@ for match in util_pattern.finditer(content):
     print(explain.strip())
   print(f"```typst\n{code}\n```\n")
 
+### brand graphics
 
+print("# Here is a list of icons (_icon) you can use. they allow you to standardize content in a slide.")
+print("When brand icons are used and there is no matching icon (which is most probable) use placeholder_icon to generate a placeholder wrapper. This is the most likely case. The idea of the placeholder is that a subprocess later can replace the code with a real icon from a library so add //STARTICON and //ENDICON in the placeholder so this can be automated")
+# Matches optional "// EXPLAIN: <text>" line followed immediately by "#let <name>_slide..."
+util_pattern = re.compile(
+    r"^(?:[ \t]*//[ \t]*EXPLAIN:[ \t]*(?P<explain>.*)\n)?(?P<code>[ \t]*#let[ \t]+\w+_icon\b.*)",
+    re.MULTILINE,
+)
+
+for match in util_pattern.finditer(content):
+  explain = match.group("explain")
+  code = match.group("code").strip()
+
+  if explain:
+    print(explain.strip())
+  print(f"```typst\n{code}\n```\n")
 ### sample
 
 print("This is a sample presentantion that you should generate. Notice that it does not repeat any of the above code, it focuses on reusing slides")
