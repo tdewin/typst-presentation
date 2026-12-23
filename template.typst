@@ -768,6 +768,68 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 }
 
 
+//EXPLAIN: Placeholder icon, as an LLM you should use this icon to generate placeholder icons. eg #let persona_developer_icon(height: 32, width: 32, color: rgb("#000000")) = { placeholder_icon(height: height, width: width, color: color) }
+#let placeholder_icon(height: 32, width: 32, color: rgb("#000000")) = {
+  let w = if type(width) == length { width } else { width * 1pt }
+  let h = if type(height) == length { height } else { height * 1pt }
+  let sx = w / 32
+  let sy = h / 32
+  let stroke_w = 1.8 * calc.min(sx, sy)
+
+  box(width: w, height: h, {
+    // Outer frame (matches template_icon border)
+    place(top + left, curve(
+      fill: color,
+      stroke: none,
+      curve.move((28.5 * sx, 2 * sy)),
+      curve.line((3.5 * sx, 2 * sy)),
+      curve.cubic((2.67 * sx, 2 * sy), (2 * sx, 2.67 * sy), (2 * sx, 3.5 * sy)),
+      curve.line((2 * sx, 28.5 * sy)),
+      curve.cubic((2 * sx, 29.33 * sy), (2.67 * sx, 30 * sy), (3.5 * sx, 30 * sy)),
+      curve.line((28.5 * sx, 30 * sy)),
+      curve.cubic((29.33 * sx, 30 * sy), (30 * sx, 29.33 * sy), (30 * sx, 28.5 * sy)),
+      curve.line((30 * sx, 3.5 * sy)),
+      curve.cubic((30 * sx, 2.67 * sy), (29.33 * sx, 2 * sy), (28.5 * sx, 2 * sy)),
+      curve.close(mode: "straight"),
+      curve.move((28 * sx, 28 * sy)),
+      curve.line((4 * sx, 28 * sy)),
+      curve.line((4 * sx, 4 * sy)),
+      curve.line((28 * sx, 4 * sy)),
+      curve.line((28 * sx, 28 * sy)),
+      curve.close(mode: "straight"),
+    ))
+
+    // Question mark (?) on the left
+    place(top + left, curve(
+      fill: none,
+      stroke: (paint: color, thickness: stroke_w, cap: "round", join: "round"),
+      curve.move((8.2 * sx, 12.2 * sy)),
+      curve.cubic((8.2 * sx, 10.3 * sy), (9.6 * sx, 9.2 * sy), (11.5 * sx, 9.2 * sy)),
+      curve.cubic((13.4 * sx, 9.2 * sy), (14.8 * sx, 10.3 * sy), (14.8 * sx, 12.1 * sy)),
+      curve.cubic((14.8 * sx, 13.7 * sy), (13.4 * sx, 14.5 * sy), (12.2 * sx, 15.2 * sy)),
+      curve.cubic((11.7 * sx, 15.5 * sy), (11.5 * sx, 16.0 * sy), (11.5 * sx, 17.6 * sy)),
+    ))
+    place(
+      top + left,
+      dx: (11.5 - 1.05) * sx,
+      dy: (21.5 - 1.05) * sy,
+      ellipse(width: 2.1 * sx, height: 2.1 * sy, fill: color, stroke: none),
+    )
+
+    // Cross (×) on the right
+    place(top + left, line(
+      start: (18.5 * sx, 13.0 * sy),
+      end: (24.5 * sx, 19.0 * sy),
+      stroke: (paint: color, thickness: stroke_w, cap: "round"),
+    ))
+    place(top + left, line(
+      start: (24.5 * sx, 13.0 * sy),
+      end: (18.5 * sx, 19.0 * sy),
+      stroke: (paint: color, thickness: stroke_w, cap: "round"),
+    ))
+  })
+}
+
 // START-OF-DECK
 
 
