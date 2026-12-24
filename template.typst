@@ -361,9 +361,23 @@
       align(left)[#image(bytes(LOGO_SVG), height: 1em)]
   )
 }
+
+#let reference_block(dx:0pt,dy:0pt,references:()) = {
+  place(
+      bottom+left,
+      dx: dx,
+      dy: dy,
+      {
+          text(size: 0.3*TEXT_SZ,fill: FG_COLOR)[
+            #{for ref in references [
+            - #ref
+            ]}]
+      }
+  )
+}
   
 //EXPLAIN: Basic slide setup, should not be used directly unless you want a blank slide with just the page number and confidential status. Title and Anchor Level are passed to make a pdf anchor. It is a hidden title at the top so the PDF skips to the top of the slide and not to the visible title in the middle
-#let base_slide(body, blank:false, confidential: "",title: "",anchor_level:2) = { 
+#let base_slide(body, blank:false, confidential: "",title: "",references: (),anchor_level:2) = { 
 set page(
   paper: "presentation-16-9",
   margin: 0cm,
@@ -378,6 +392,10 @@ if title != "" {
 
 body
 
+if references.len() != 0 {
+  reference_block(dx: 3*INSET_SZ,dy: -INSET_SZ, references: references)
+}
+
 if not blank {
   set text(fill: FG_COLOR)
   page_counter(dx: -INSET_SZ,dy: -INSET_SZ)
@@ -390,8 +408,8 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 }
 
 // EXPLAIN: The main slide template you should use if you are not using a specific slide such as title_slide
-#let main_slide(body, title: "", subtitle: "", inset: INSET_SZ, confidential: "") = {
-  base_slide(confidential: confidential, title: title, anchor_level: 2)[
+#let main_slide(body, title: "", subtitle: "", inset: INSET_SZ, confidential: "",references: ()) = {
+  base_slide(confidential: confidential, title: title,references:references, anchor_level: 2)[
     #block(
       width: 100%,
       height: 100%,
@@ -416,8 +434,8 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 }
 
 // EXPLAIN: The title slide, which is the first slide of your presentation. Occurs only once
-#let title_slide(title: "",subtitle:"",author:"",date: datetime.today().display("[year] -[month]"), confidential: "") = {
-  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
+#let title_slide(title: "",subtitle:"",author:"",date: datetime.today().display("[year] -[month]"), confidential: "",references: ()) = {
+  base_slide(blank: true,confidential: confidential, title: title,references:references, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -437,8 +455,8 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 
 // EXPLAIN: This is a divider for topics slide
-#let divider_slide(body, title: "",subtitle:"", confidential: "") = {
-  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
+#let divider_slide(body, title: "",subtitle:"", confidential: "",references: ()) = {
+  base_slide(blank: true,confidential: confidential, title: title,references:references, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -459,8 +477,8 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 }
 
 // EXPLAIN: This is the agenda slide
-#let agenda_slide(body,title: "Agenda",agendatitle:"",topics: (), confidential: "") = {
-  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
+#let agenda_slide(body,title: "Agenda",agendatitle:"",topics: (), confidential: "",references: ()) = {
+  base_slide(blank: true,confidential: confidential, title: title,references:references, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -508,8 +526,8 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 
 
 // EXPLAIN: Thank you slide, end of presentation slide
-#let thankyou_slide(body,title: "Thank you",actiontitle:"Follow up Actions",followup:(), confidential: "") = {
-  base_slide(blank: true,confidential: confidential, title: title, anchor_level: 1)[
+#let thankyou_slide(body,title: "Thank you",actiontitle:"Follow up Actions",followup:(), confidential: "",references: ()) = {
+  base_slide(blank: true,confidential: confidential, title: title,references:references, anchor_level: 1)[
   #block(
     width: 100%,
     height: 80%,
@@ -553,7 +571,7 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
 // Deeper setups for even more Agentic flow in template
 
 // EXPLAIN: Multi-column slide template where each column is wrapped in a styled block 
-#let columns_slide(..cols, title: "", subtitle: "", confidential: "", gutter: INSET_SZ, inset: INSET_SZ) = {
+#let columns_slide(..cols, title: "", subtitle: "", confidential: "", gutter: INSET_SZ, inset: INSET_SZ,references: ()) = {
   let num_cols = cols.pos().len()
   let wrapped_cols = cols.pos().map(c => block(
     width: 100%,
@@ -563,7 +581,7 @@ logo(dx: INSET_SZ,dy: -INSET_SZ)
     c
   ))
 
-  main_slide(title: title, subtitle: subtitle, inset: inset, confidential: confidential)[
+  main_slide(title: title, subtitle: subtitle, inset: inset, confidential: confidential,references:references)[
     #block(height: 1fr)[
       #grid(
         columns: (1fr,) * num_cols,
