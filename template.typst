@@ -368,9 +368,10 @@
       dx: dx,
       dy: dy,
       {
-          text(size: 0.3*TEXT_SZ,fill: FG_COLOR)[
-            #{for ref in references [
-            - #ref
+          text(size: 0.4*TEXT_SZ,fill: FG_COLOR)[
+            #{
+            for ref in references [
+            + #ref
             ]}]
       }
   )
